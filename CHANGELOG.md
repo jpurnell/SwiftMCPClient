@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-09
+
+### Changed (the dependency range)
+- **`swift-oauth` is `from: "1.0.0-beta.18"`, an open range, where it was `exact: "1.0.0-beta.15"`.** A package that depends on this client and on swift-oauth no longer has to name one version: any release from beta.18 up resolves. **What beta.18 is for a consumer:** it is source-breaking for DPoP and JWS code (ES256 replaced by ES384; signing and verification moved into the SwiftSigning package; padded base64url refused; `dpop_signing_alg_values_supported` now `["ML-DSA-87", "ES384"]` where available; ES384 refused after 2027-06-08) and it requires swift-crypto 5.2.0 or later. **This client uses none of that API** (it never builds a DPoP proof, signs a JWS or reads a request object; `grep` for `DPoP`, `JWS`, `JWT`, `jwk` over `Sources` and `Tests` finds only prose), so no source or test changed here, and no DPoP-bound token is sent by it. A consumer that also builds DPoP proofs or key rings itself must add `SwiftSigning` to its own manifest and follow swift-oauth's beta.18 notes. A consumer that pins swift-oauth `exact:` to beta.15 or earlier cannot resolve alongside this release.
+- **Why it was `exact:`, recorded because the reason shaped the decision.** `from: "0.11.1"` floated to a 0.x that did not compile against this client (an unhandled `.tlsClientAuth` case) and left the client and SwiftMCPServer on different OAuth code, so commit `7f89f4e` (released in 0.15.0) pinned beta.13 exactly, on the stated ground that "SwiftPM version ranges never select a prerelease". That ground does not hold for a range whose lower bound is itself a prerelease: SwiftPM admits prereleases of that version, and `from: "1.0.0-beta.18"` resolves to beta.18 here (SwiftKeychain and SwiftMCPServer already use the form). The pin guarded against a specific break (the floating 0.x); a floor at a 1.0.0 prerelease cannot reach 0.x, so that break is handled by the range itself. The pin was raised by hand from beta.13 to beta.15 (for the swift-crypto floor), which is the maintenance cost the owner asked to end.
+- **Resolved set moved** (`Package.resolved`): swift-oauth beta.15 to beta.18, swift-identity 0.11.0 to 0.16.0, swift-crypto 5.1.2 to 5.2.0, SwiftKeychain 0.3.0 to 0.4.0 (its `from: "0.1.1"` range, unchanged), swift-nio 2.105.1 to 2.105.4, swift-nio-ssl 2.37.7 to 2.38.1, swift-nio-extras 1.35.3 to 1.35.4, swift-certificates 1.21.2 to 1.22.0, swift-asn1 1.7.5 to 1.7.6, swift-collections 1.7.6 to 1.7.7, swift-configuration 1.5.0 to 1.6.0, swift-distributed-tracing 1.7.4 to 1.8.0, eventsource 1.6.0 to 1.6.1; new: SwiftSigning 0.3.0 and SwiftSecureFileStore 1.0.0 (both brought in by swift-oauth). swift-identity 0.15.0's passphrase change does not reach this package.
+- Verified on Swift 6.4.3 (macOS): 753 `MCPClientTests` and 8 `MCPExplorerTests` pass, unchanged. Not verified: Linux (swift-oauth beta.18 says SwiftSigning has not been built there; CI is the first evidence).
+
 ## [0.16.1] — 2026-11-26
 
 ### Fixed
@@ -1176,7 +1184,8 @@ and Linux.
 - TransportGuide DocC article
 - Initial MCPClient package with HTTP/SSE transport
 
-[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.14.0...v0.15.0

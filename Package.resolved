@@ -1,5 +1,5 @@
 {
-  "originHash" : "791c85eac72daedd2da440758ddd726ff00f7be7796d72a1985d5d73fe72ac9b",
+  "originHash" : "268de2dfec0a952b52a542755035c25eb67f67c373b24b62b321ad5c42b52b07",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mattt/eventsource.git",
       "state" : {
-        "revision" : "bb4b61273b5a976bb571859c17f903ebc3439df1",
-        "version" : "1.6.0"
+        "revision" : "c3c9534a38895f13a6fd929ea18619c97f889631",
+        "version" : "1.6.1"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-asn1.git",
       "state" : {
-        "revision" : "97fd57437fc94cfa6b62f2b8f84c50f433534e17",
-        "version" : "1.7.5"
+        "revision" : "811e7af3a1829600a9bc34e03ff70d2e849c28c7",
+        "version" : "1.7.6"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-certificates.git",
       "state" : {
-        "revision" : "ac5e08be49ab662815859ef1029b757fa857ae2c",
-        "version" : "1.21.2"
+        "revision" : "64101f4859486cba9480e325a1faeac9343a1300",
+        "version" : "1.22.0"
       }
     },
     {
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
-        "revision" : "88754449ab766a739610b660e117762115fabc9c",
-        "version" : "1.7.6"
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     },
     {
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-configuration.git",
       "state" : {
-        "revision" : "0b0c23215764302f7db752b079c024fbaff12e62",
-        "version" : "1.5.0"
+        "revision" : "5c071d3a823f0e79f7eed4fe14f5bb8ee91fa669",
+        "version" : "1.6.0"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-crypto.git",
       "state" : {
-        "revision" : "3280a5f72874d2f73bf25551bbb64f524c76d834",
-        "version" : "5.1.2"
+        "revision" : "b0b1963823fe828065ef49c09c8c9489f43cf7be",
+        "version" : "5.2.0"
       }
     },
     {
@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-distributed-tracing.git",
       "state" : {
-        "revision" : "9f982a7ec8dd815bf57024e39de592813ca14399",
-        "version" : "1.7.4"
+        "revision" : "d9acf0253296504eb10d8f961ed79b8dddf83ac2",
+        "version" : "1.8.0"
       }
     },
     {
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "f572c3b76d14a2c3eed7f9ee5b1c7db80a978197",
-        "version" : "0.11.0"
+        "revision" : "c86384248fd0241e0468b2771cc995bf8d06f64a",
+        "version" : "0.16.0"
       }
     },
     {
@@ -168,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio.git",
       "state" : {
-        "revision" : "ae78c343cde1fad5aad88f0bf59cc7a91dfec0e5",
-        "version" : "2.105.1"
+        "revision" : "ed4deeed37f801061a6a7089115533ab51952f90",
+        "version" : "2.105.4"
       }
     },
     {
@@ -177,8 +177,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-extras.git",
       "state" : {
-        "revision" : "4858e3120f71175373f835181b437116021c4c6e",
-        "version" : "1.35.3"
+        "revision" : "4534b6f4cbe78fb0948613f9c141c7f2542e5664",
+        "version" : "1.35.4"
       }
     },
     {
@@ -195,8 +195,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-ssl.git",
       "state" : {
-        "revision" : "2a439aff650ba63077cf7bed86677c739f76d782",
-        "version" : "2.37.7"
+        "revision" : "ed3f2e75492a4a9349119cfab0a9d3d8121b18f2",
+        "version" : "2.38.1"
       }
     },
     {
@@ -222,8 +222,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-oauth",
       "state" : {
-        "revision" : "24ec17c0c5a87a4f6ce68ed8db9970d783893c8f",
-        "version" : "1.0.0-beta.15"
+        "revision" : "f3e8d295cf35904fca4e1b2ad15ffa8f99989906",
+        "version" : "1.0.0-beta.18"
       }
     },
     {
@@ -258,7 +258,25 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftKeychain.git",
       "state" : {
-        "revision" : "9d51af02448a0d5d5a836d452dd362c67636519f",
+        "revision" : "2dbf3833dfb3f80a4b3b6d5a92d4664c0f5c6faa",
+        "version" : "0.4.0"
+      }
+    },
+    {
+      "identity" : "swiftsecurefilestore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/SwiftSecureFileStore.git",
+      "state" : {
+        "revision" : "eb02c9f2da3992eaa884d03917d4d3cb134b1e70",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swiftsigning",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/SwiftSigning.git",
+      "state" : {
+        "revision" : "3d172e2833e6d069c9084687adce4eeb59807e8d",
         "version" : "0.3.0"
       }
     },
