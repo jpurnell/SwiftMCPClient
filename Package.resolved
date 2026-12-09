@@ -141,7 +141,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-identity.git",
       "state" : {
-        "revision" : "c86384248fd0241e0468b2771cc995bf8d06f64a",
+        "revision" : "c22e5f1f96cb41a9ae61f0a013b88dc547fbb7f6",
         "version" : "0.16.0"
       }
     },
@@ -222,7 +222,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-oauth",
       "state" : {
-        "revision" : "f3e8d295cf35904fca4e1b2ad15ffa8f99989906",
+        "revision" : "95217af8220d8bf68a275f252ef2a522a68a7a2e",
         "version" : "1.0.0-beta.18"
       }
     },
