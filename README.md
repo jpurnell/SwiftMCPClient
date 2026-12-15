@@ -18,7 +18,7 @@ A Swift 6 client library for the [Model Context Protocol (MCP)](https://modelcon
 - Swift 6.0+
 - macOS 14+ / iOS 17+ / tvOS 17+ / watchOS 10+
 - Linux (Ubuntu 22.04+) — built and tested in CI
-- `swift-oauth` `1.0.0-beta.18` or later (`from: "1.0.0-beta.18"`, an open range). beta.18 needs swift-crypto 5.2.0 or later. This client does no DPoP or JWS signing, so beta.18's ES384 and SwiftSigning changes reach it only through the resolved graph.
+- `swift-oauth` version 1.0.0-rc.1 or later (an open range). rc.1 is the 1.0 release candidate; it checks RFC 9207 `iss` on the authorization redirect, which this client relies on (see the CHANGELOG, 0.18.0). It needs swift-crypto 5.2.0 or later. This client does no DPoP or JWS signing, so the DPoP and SwiftSigning changes reach it only through the resolved graph.
 
 `MCPOAuthSession.persistent()` and `CredentialStoreKey`, which keep the key that seals stored
 credentials in the Keychain, are available on macOS, iOS and visionOS. They use

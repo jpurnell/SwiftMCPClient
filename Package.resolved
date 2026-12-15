@@ -1,5 +1,5 @@
 {
-  "originHash" : "268de2dfec0a952b52a542755035c25eb67f67c373b24b62b321ad5c42b52b07",
+  "originHash" : "fa45bab6ba5f749e35218f4c1e4d5466fc252f1a22d7e1c0ba82939a92d8859d",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -137,21 +137,12 @@
       }
     },
     {
-      "identity" : "swift-identity",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/jpurnell/swift-identity.git",
-      "state" : {
-        "revision" : "c22e5f1f96cb41a9ae61f0a013b88dc547fbb7f6",
-        "version" : "0.16.0"
-      }
-    },
-    {
       "identity" : "swift-log",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-log.git",
       "state" : {
-        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
-        "version" : "1.17.2"
+        "revision" : "a8e21d20ba39cdcbd148faf0ea78c7c28206449c",
+        "version" : "1.18.0"
       }
     },
     {
@@ -168,8 +159,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio.git",
       "state" : {
-        "revision" : "ed4deeed37f801061a6a7089115533ab51952f90",
-        "version" : "2.105.4"
+        "revision" : "7934ad32eaff7925ae07ec4eb1b06e7cfaabd0c8",
+        "version" : "2.106.0"
       }
     },
     {
@@ -177,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-nio-extras.git",
       "state" : {
-        "revision" : "4534b6f4cbe78fb0948613f9c141c7f2542e5664",
-        "version" : "1.35.4"
+        "revision" : "ecd5c62e799b2a9e1d23c23b20c74f826cc7dcd8",
+        "version" : "1.35.5"
       }
     },
     {
@@ -222,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-oauth",
       "state" : {
-        "revision" : "95217af8220d8bf68a275f252ef2a522a68a7a2e",
-        "version" : "1.0.0-beta.18"
+        "revision" : "3e6b6a411511c6dad42aa5028465fb844f66cc96",
+        "version" : "1.0.0-rc.1"
       }
     },
     {
@@ -249,8 +240,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-system.git",
       "state" : {
-        "revision" : "640e5755b5826f4437eaeedd366fd776737db62c",
-        "version" : "1.9.0"
+        "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
+        "version" : "1.9.1"
       }
     },
     {
@@ -276,8 +267,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftSigning.git",
       "state" : {
-        "revision" : "3d172e2833e6d069c9084687adce4eeb59807e8d",
-        "version" : "0.3.0"
+        "revision" : "9eef1649a28dabe95de5965946c5496290874550",
+        "version" : "1.1.0"
       }
     },
     {

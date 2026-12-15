@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-15
+
+### Fixed
+- **A sign-in no longer accepts a redirect that names another authorization server.** `MCPOAuthSession` rebuilds the discovered `ProviderConfiguration` after registration, to put in the authentication method the client registered as, and the rebuild copied each field by name. It left out `issuer` and `requiresIssuerInResponse` (and `deviceAuthorizationEndpoint`), so swift-oauth 1.0.0-rc.1's RFC 9207 check, which reads both from the configuration, was off in `signIn` and again after every `resume`: a callback carrying `iss=https://attacker.example` was exchanged for tokens, and so was a callback with no `iss` from a server whose metadata promises one. The rebuild is now one function (`MCPOAuthSession.configuration(replacingMethodOf:with:)`) used by both paths. This is the same defect that dropped the resource indicator once (see "Carried through the rebuild" history). Found by reading how the client drives swift-oauth's flow for the rc.1 repin; the client never parsed `iss` itself and does not now: the whole callback URL goes to `completeAuthorization`, which does the check.
+- **Behaviour now, against the three servers that matter:** no `iss` and no advertised support: the sign-in completes, as before. A matching `iss`: completes. A mismatched `iss`, or a missing one when `authorization_response_iss_parameter_supported` is true: `CallbackError.issuerMismatch` is thrown and the code is never sent to the token endpoint (`signIn` documents `CallbackError` already).
+
+### Changed (the dependency range)
+- **`swift-oauth` is `from: "1.0.0-rc.1"`** (was `from: "1.0.0-beta.18"`), still an open range. rc.1 is the 1.0 release candidate and freezes the API. What it changes for a consumer of this client: DPoP issuance and enforcement (off by default, and **this client uses no DPoP**: `grep DPoP` over `Sources` finds nothing, so `DPoPSession` is not involved); RFC 9207 `iss` on authorization redirects, checked as above; enum cases added to `DPoPProofError`, `DPoPProof.Failure`, `ConnectionError`, `CallbackError` and the conformance `Requirement` (this client switches over none of them); `RequestObject.verify` loses `acceptingEarlierTokens`; `CompactJWS.sign`, `policy`, `genericType` and `DeviceFlow` internal, `CompactJWS.verify` package-only; `SwiftOAuthIdentity` moved to the package swift-oauth-identity. No source here used any of the removed API.
+- **Resolved set moved** (`Package.resolved`, by a full `swift package update`): swift-oauth beta.18 to 1.0.0-rc.1, SwiftSigning 0.3.0 to 1.1.0, swift-identity no longer in the graph (it left with `SwiftOAuthIdentity`), swift-nio 2.105.4 to 2.106.0, swift-nio-extras 1.35.4 to 1.35.5, swift-log 1.17.2 to 1.18.0, swift-system 1.9.0 to 1.9.1. SwiftKeychain resolves to 0.4.0 (its tagged release; its `from: "0.1.1"` range is unchanged).
+- Verified on Swift 6.4.3 (macOS): 757 `MCPClientTests` (753 before, plus 5 new in `MCPOAuthIssuerTests`) and 8 `MCPExplorerTests` pass. Not verified: Linux, and a live authorization server (the four sign-in cases run against a TLS registration stub on loopback with the metadata and token endpoint injected).
+
+
 ## [0.17.0] — 2026-12-09
 
 ### Changed (the dependency range)
@@ -1184,7 +1196,8 @@ and Linux.
 - TransportGuide DocC article
 - Initial MCPClient package with HTTP/SSE transport
 
-[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.16.1...v0.17.0
 [0.16.1]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.15.0...v0.16.0
