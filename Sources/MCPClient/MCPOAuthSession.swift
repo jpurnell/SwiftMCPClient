@@ -164,18 +164,8 @@ public actor MCPOAuthSession {
         // The method has to match what was registered: presenting `client_secret_basic` with
         // no secret fails as `invalid_client`, which reads like wrong credentials rather than
         // like the wrong method.
-        let configuration = ProviderConfiguration(
-            identifier: discovered.identifier,
-            authorizationEndpoint: discovered.authorizationEndpoint,
-            tokenEndpoint: discovered.tokenEndpoint,
-            revocationEndpoint: discovered.revocationEndpoint,
-            scope: discovered.scope,
-            authenticationMethod: registration.authenticationMethod,
-            // Carried through the rebuild. This reconstruction exists only to substitute the
-            // authentication method, and a field-by-field copy drops whatever the author did
-            // not list — which is how the resource indicator was lost between discovery and
-            // the request.
-            resource: discovered.resource)
+        let configuration = Self.configuration(
+            replacingMethodOf: discovered, with: registration.authenticationMethod)
 
         // Keyed by the issuer that discovery reported, not by the host that was asked. See
         // `MCPOAuthSetup.discover`.
@@ -264,18 +254,8 @@ public actor MCPOAuthSession {
         // It has to match what this client registered as: presenting `client_secret_basic`
         // with no secret fails as `invalid_client`, which reads like wrong credentials rather
         // than like the wrong method.
-        let configuration = ProviderConfiguration(
-            identifier: discovered.identifier,
-            authorizationEndpoint: discovered.authorizationEndpoint,
-            tokenEndpoint: discovered.tokenEndpoint,
-            revocationEndpoint: discovered.revocationEndpoint,
-            scope: discovered.scope,
-            authenticationMethod: registration.authenticationMethod,
-            // Carried through the rebuild. This reconstruction exists only to substitute the
-            // authentication method, and a field-by-field copy drops whatever the author did
-            // not list — which is how the resource indicator was lost between discovery and
-            // the request.
-            resource: discovered.resource)
+        let configuration = Self.configuration(
+            replacingMethodOf: discovered, with: registration.authenticationMethod)
 
         self.connection = OAuthConnection(
             configuration: configuration,
@@ -368,6 +348,30 @@ public actor MCPOAuthSession {
         }
         connection = nil
         connectionID = nil
+    }
+
+    /// `discovered`, with the authentication method this client registered as.
+    ///
+    /// Built by copying every field the discovered configuration carries, and the list is the
+    /// risk: a field left out is dropped without an error. The resource indicator was lost this
+    /// way once, and so were the issuer and the promise that the server sends it
+    /// (`authorization_response_iss_parameter_supported`), which turned off swift-oauth's RFC 9207
+    /// check on the redirect: a response that named another authorization server was accepted.
+    static func configuration(
+        replacingMethodOf discovered: ProviderConfiguration,
+        with method: ClientAuthenticationMethod
+    ) -> ProviderConfiguration {
+        ProviderConfiguration(
+            identifier: discovered.identifier,
+            authorizationEndpoint: discovered.authorizationEndpoint,
+            tokenEndpoint: discovered.tokenEndpoint,
+            revocationEndpoint: discovered.revocationEndpoint,
+            deviceAuthorizationEndpoint: discovered.deviceAuthorizationEndpoint,
+            scope: discovered.scope,
+            authenticationMethod: method,
+            resource: discovered.resource,
+            issuer: discovered.issuer,
+            requiresIssuerInResponse: discovered.requiresIssuerInResponse)
     }
 
     /// Registers this client with the authorization server.
