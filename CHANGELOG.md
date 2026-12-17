@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed (the dependency range)
+- **`swift-oauth` is `from: "1.0.0-rc.2"`** (was `from: "1.0.0-rc.1"`), still an open range. rc.2 adds authorization code binding (`dpop_jkt`, RFC 9449 section 10), additively. **This client uses no DPoP**, so no source or test changed and nothing it sends changes: `OAuthConnection.authorizationURL` adds `dpop_jkt` only when a `DPoPSession` is in use. `Package.resolved` moves swift-oauth alone.
+- Verified on Swift 6.4.3 (macOS): 758 `MCPClientTests` and 8 `MCPExplorerTests` pass.
+
 ## [0.18.0] — 2026-12-15
 
 ### Fixed

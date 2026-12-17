@@ -1,5 +1,5 @@
 {
-  "originHash" : "fa45bab6ba5f749e35218f4c1e4d5466fc252f1a22d7e1c0ba82939a92d8859d",
+  "originHash" : "a96d35a971227e1474831ebe1eac2218dd26ce124b7a6a95e27f1b2aae22576f",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -213,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-oauth",
       "state" : {
-        "revision" : "3e6b6a411511c6dad42aa5028465fb844f66cc96",
-        "version" : "1.0.0-rc.1"
+        "revision" : "9162ee8a736bbe422a9bfd25cfcf2f1943149e5f",
+        "version" : "1.0.0-rc.2"
       }
     },
     {
