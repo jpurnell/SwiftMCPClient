@@ -1208,7 +1208,8 @@ and Linux.
 - TransportGuide DocC article
 - Initial MCPClient package with HTTP/SSE transport
 
-[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.16.1...v0.17.0
