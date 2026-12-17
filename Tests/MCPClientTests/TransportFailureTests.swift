@@ -53,6 +53,16 @@ struct TransportFailureTests {
         }
     }
 
+    /// How long a transport waits before it gives up.
+    ///
+    /// `AsyncHTTPClient` retries a connection that failed until the request's deadline and then
+    /// reports the last error it had, so on Linux every one of these failures arrives *at* the
+    /// deadline, not before it. A deadline that a slow machine reaches before the first attempt
+    /// has failed reports "the connection attempt timed out" in place of the failure under test,
+    /// which is what 1.5 seconds did. Five seconds leaves room for that, and the cases run side
+    /// by side.
+    static let connectionTimeout: TimeInterval = 5
+
     /// A path segment and a query no error may repeat.
     static let pathKey = "k3y-9f8e7d6c5b4a39281706f5e4d3c2b1a0"
     static let query = "api_key=\(Watched.key)"
@@ -72,12 +82,9 @@ struct TransportFailureTests {
         let path = "/mcp/\(pathKey)/x"
         switch failure {
         case .refused:
-            // A listener that has been closed: the port was free a moment ago and nothing
-            // has had time to take it.
-            let gone = try await FaultStubServer.start(.silent)
-            let url = try await gone.url(scheme: plain, path: path, query: query)
-            try await gone.stopAndWait()
-            return (url, {})
+            // Not a listener that was closed a moment ago: that port is free for the next
+            // test's server, and a request meant to be refused was answered by one.
+            return (try ClosedPort.url(scheme: plain, path: path, query: query), {})
         case .silent:
             let server = try await FaultStubServer.start(.silent)
             return (try await server.url(scheme: plain, path: path, query: query), { await server.stop() })
@@ -140,7 +147,7 @@ struct TransportFailureTests {
         let (url, stop) = try await Self.target(for: failure, scheme: "http", secure: "https")
         let transport = StreamableHTTPTransport(
             url: url, headers: [Watched.keyHeader: Watched.key],
-            openServerStream: false, connectionTimeout: 1.5, serverTrust: trust)
+            openServerStream: false, connectionTimeout: Self.connectionTimeout, serverTrust: trust)
         try await transport.connect()
 
         var caught: (any Error)?
@@ -162,7 +169,7 @@ struct TransportFailureTests {
         let (url, stop) = try await Self.target(for: failure, scheme: "http", secure: "https")
         let transport = HTTPSSETransport(
             url: url, headers: [Watched.keyHeader: Watched.key],
-            connectionTimeout: 1.5, maxReconnectAttempts: 0)
+            connectionTimeout: Self.connectionTimeout, maxReconnectAttempts: 0)
 
         var caught: (any Error)?
         do {
@@ -188,7 +195,7 @@ struct TransportFailureTests {
         let (url, stop) = try await Self.target(for: failure, scheme: "ws", secure: "wss")
         let transport = WebSocketTransport(
             url: url, headers: [Watched.keyHeader: Watched.key],
-            authorization: nil, connectionTimeout: 1.5)
+            authorization: nil, connectionTimeout: Self.connectionTimeout)
 
         var caught: (any Error)?
         do {

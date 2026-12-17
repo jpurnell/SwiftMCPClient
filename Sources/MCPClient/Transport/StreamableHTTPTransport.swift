@@ -446,6 +446,19 @@ public actor StreamableHTTPTransport: MCPTransport {
     /// The headers currently sent with each request. Test visibility only.
     var currentHeaders: [String: String] { headers }
 
+    /// A transport released without ``disconnect()`` still shuts its HTTP client down:
+    /// `AsyncHTTPClient` traps in `deinit` over a client that never was, which ends the process.
+    /// No session `DELETE` is sent from here; only `disconnect()` can wait for one.
+    deinit {
+        serverStreamTask?.cancel()
+        // lifecycle: released mid-response, so there is nobody left to read the bodies.
+        for pump in responsePumps {
+            pump.cancel()
+        }
+        // silent: nothing is left to report a failed shutdown to
+        httpClient?.shutdown { _ in }
+    }
+
     /// Create the HTTP client for subsequent requests.
     public func connect() async throws {
         // Reused rather than replaced. `AsyncHTTPClient` traps in `deinit` if a client was

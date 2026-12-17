@@ -365,10 +365,8 @@ struct MCPOAuthRedirectWireTests {
     /// way the transports' are: by kind and origin.
     @Test("A token endpoint that cannot be reached is named by origin only", .timeLimit(.minutes(1)))
     func unreachableEndpointIsRedacted() async throws {
-        let gone = try await FaultStubServer.start(.silent)
-        let endpoint = try await gone.url(
-            path: "/tenant/\(TransportFailureTests.pathKey)/token", query: "api_key=\(Watched.key)")
-        try await gone.stopAndWait()
+        let endpoint = try ClosedPort.url(
+            scheme: "http", path: "/tenant/\(TransportFailureTests.pathKey)/token", query: "api_key=\(Watched.key)")
 
         let error = await Self.failure {
             _ = try await Self.sessionTokenTransport().exchange(

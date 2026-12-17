@@ -98,14 +98,6 @@ actor FaultStubServer {
         self.channel = nil
         channel.close(promise: nil)
     }
-
-    /// Stops listening and returns once the port is closed, so that a connection to it is
-    /// refused rather than racing the close.
-    func stopAndWait() async throws {
-        guard let channel else { return }
-        self.channel = nil
-        try await channel.close().get()
-    }
 }
 
 /// A count shared between a listener's connections and the test reading it.

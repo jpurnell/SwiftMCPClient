@@ -293,6 +293,15 @@ public actor HTTPSSETransport: MCPTransport {
         )
     }
 
+    /// A transport released without ``disconnect()`` still stops its stream and shuts its HTTP
+    /// client down: `AsyncHTTPClient` traps in `deinit` over a client that never was, which ends
+    /// the process.
+    deinit {
+        streamTask?.cancel()
+        // silent: nothing is left to report a failed shutdown to
+        httpClient?.shutdown { _ in }
+    }
+
     /// Cancel the SSE stream and shut down the HTTP client.
     public func disconnect() async throws {
         streamTask?.cancel()
