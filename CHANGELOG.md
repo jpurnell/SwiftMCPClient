@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [0.20.0] — 2026-12-17
 
 ### Changed (the dependency range)
-- **`swift-oauth` is `from: "1.0.0"`** (was `from: "1.0.0-rc.2"`), the release, still an open range. Its library source is rc.2's, so no source or test changed here. `Package.resolved` moves swift-oauth alone.
+- **`swift-oauth` is `from: "1.1.0"`** (was `from: "1.0.0-rc.2"`), still an open range. 1.0.0 is rc.2's library source; 1.0.1 and 1.1.0 change the provider half only, so no source or test changed here. `Package.resolved` moves swift-oauth alone.
 - Verified on Swift 6.4.3 (macOS): 758 `MCPClientTests` and 8 `MCPExplorerTests` pass, and the quality gate passes (53 of 53). Not verified: Linux, before CI runs.
 
 ## [0.19.0] — 2026-12-16
