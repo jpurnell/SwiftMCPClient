@@ -135,7 +135,7 @@ let package = Package(
         // prerelease admits prereleases, so `from:` can name a beta. The old `exact:` was
         // written for a different reason (a floating 0.x that did not compile against this
         // client); see the CHANGELOG, 0.17.0.
-        .package(url: "https://github.com/jpurnell/swift-oauth", from: "1.0.0-rc.2"),
+        .package(url: "https://github.com/jpurnell/swift-oauth", from: "1.0.0"),
         // The protocol surface, shared with SwiftMCPServer rather than written twice. The
         // wire types are where duplication costs most: every specification revision would
         // otherwise be implemented once here and once there, and the two would drift in ways
