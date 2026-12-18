@@ -15,7 +15,6 @@ struct ClosedPortTests {
 
     @Test("A connection to it is refused, not left to time out")
     func refuses() async throws {
-        let started = ContinuousClock.now
         var caught: (any Error)?
         do {
             let channel = try await ClientBootstrap(group: MultiThreadedEventLoopGroup.singleton)
@@ -25,7 +24,8 @@ struct ClosedPortTests {
             caught = error
         }
         let error = try #require(caught, "something is listening on port \(ClosedPort.number)")
-        #expect(ContinuousClock.now - started < .seconds(3), "it took too long to be a refusal: \(error)")
+        // The wording is what tells a refusal from a connect that timed out; how long it took
+        // measures the machine, and is not asked.
         #expect("\(error)".lowercased().contains("refused"), "not a refusal: \(error)")
     }
 

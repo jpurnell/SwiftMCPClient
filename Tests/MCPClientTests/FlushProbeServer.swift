@@ -178,8 +178,10 @@ private final class ProbeHandler: ChannelInboundHandler, @unchecked Sendable {
     /// How long to wait for the client's signal before concluding it is not coming.
     ///
     /// Not an assertion — a safety valve, so a buffering client library ends the test with a
-    /// finding instead of a hang.
-    private static let patience = TimeAmount.seconds(3)
+    /// finding instead of a hang. Thirty seconds, because the signal is a request made on a busy
+    /// machine: three seconds was reached first by a run whose whole process had stalled that long,
+    /// and the test then reported the library as buffering when it was not.
+    private static let patience = TimeAmount.seconds(30)
 
     private let recorder: ProbeRecorder
     private var path: String?

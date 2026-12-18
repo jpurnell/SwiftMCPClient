@@ -46,7 +46,9 @@ import Security
 ///   document, a registration and a token response are each a few kilobytes. A body past
 ///   the limit — one with no end included — is not buffered: the transfer is cancelled at
 ///   the chunk that crosses it and the request fails with
-///   ``MCPError/responseTooLarge(limit:reason:)``.
+///   ``MCPError/responseTooLarge(limit:reason:)``. On Linux the request is made on
+///   `AsyncHTTPClient` and not on `URLSession`, which reads on past the limit for as long as
+///   its cancel takes to arrive; see `OAuthHTTPLinux.swift`.
 /// - **No cookie is stored or sent, no stored credential is offered, and nothing is
 ///   cached.** The session is made for the one request with cookie storage, credential
 ///   storage and the URL cache all switched off, so a `Set-Cookie` on one hop of a
@@ -120,6 +122,12 @@ enum OAuthHTTP {
         purpose: String,
         limit: Int = maximumResponseBytes
     ) async throws -> (Data, URLResponse) {
+        #if canImport(FoundationNetworking)
+        // Not `URLSession`: on Linux it reads on past the limit for as long as it takes the
+        // cancel to arrive, which on a busy machine was hundreds of megabytes. See
+        // `OAuthHTTPLinux.swift`.
+        return try await boundedData(for: request, policy: policy, purpose: purpose, limit: limit)
+        #else
         // Read here, in the caller's task: the delegate is called on the session's queue,
         // where a task-local has no value.
         let exchange = Exchange(policy: policy, limit: limit, trustedRoots: trustedRootsForTesting)
@@ -183,6 +191,7 @@ enum OAuthHTTP {
             }
             throw MCPError.connectionFailed(reason: TransportFailure.reason(for: error, reaching: url))
         }
+        #endif
     }
 
     /// Runs an operation on a `URLSession` held to a redirect policy.
@@ -317,7 +326,7 @@ enum OAuthHTTP {
     }
 
     /// Records a refusal and makes the error for it.
-    private static func refuse(
+    static func refuse(
         _ refusal: Exchange.Refusal,
         policy: RedirectPolicy,
         purpose: String
@@ -346,7 +355,7 @@ enum OAuthHTTP {
 /// One request: decides whether its redirects are followed, collects its response up to a
 /// limit, and hands the result to whoever is waiting.
 // Justification: the only mutable state is `state`, private and reached only under `lock`.
-private final class Exchange: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class Exchange: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
     /// A redirect that was not followed.
     struct Refusal: Sendable {
@@ -600,7 +609,9 @@ private final class RedirectGuard: NSObject, URLSessionTaskDelegate, @unchecked 
 
 /// The token transport ``MCPOAuthSession`` uses unless it is given another.
 ///
-/// It is `swift-oauth`'s `URLSessionTokenTransport`, on a session that follows no redirect.
+/// It is `swift-oauth`'s `URLSessionTokenTransport`, on a session that follows no redirect. On
+/// Linux it makes the same request itself, through the same `AsyncHTTPClient` path as every other
+/// OAuth request here, because `URLSession` there cannot hold the response size limit.
 /// A token request carries the authorization code and its PKCE verifier, or the refresh
 /// token, and the client secret when there is one; a `307` or `308` from the token endpoint
 /// re-sends all of that to wherever its `Location` points. Here a redirected token request —
@@ -635,10 +646,23 @@ public struct MCPOAuthTokenTransport: TokenTransport {
         credentials: ClientCredentials,
         method: ClientAuthenticationMethod
     ) async throws -> TokenResponse {
-        try await OAuthHTTP.withSession(policy: .never, purpose: "token", reaching: endpoint) { session in
+        #if canImport(FoundationNetworking)
+        // Through `OAuthHTTP.data`, as every other OAuth response is read, so that the size
+        // limit holds in bytes on Linux; `URLSessionTokenTransport` cannot keep it there.
+        let (data, http) = try await Self.post(
+            endpoint: endpoint, parameters: parameters, credentials: credentials, method: method)
+        try Self.requireSuccess(http, data)
+        do {
+            return try JSONDecoder().decode(TokenResponse.self, from: data)
+        } catch {
+            throw OAuthError.serverError("the token response could not be decoded")
+        }
+        #else
+        return try await OAuthHTTP.withSession(policy: .never, purpose: "token", reaching: endpoint) { session in
             try await URLSessionTokenTransport(session: session).exchange(
                 endpoint: endpoint, parameters: parameters, credentials: credentials, method: method)
         }
+        #endif
     }
 
     /// Asks a revocation endpoint to revoke a token, following no redirect.
@@ -655,9 +679,15 @@ public struct MCPOAuthTokenTransport: TokenTransport {
         credentials: ClientCredentials,
         method: ClientAuthenticationMethod
     ) async throws {
+        #if canImport(FoundationNetworking)
+        let (data, http) = try await Self.post(
+            endpoint: endpoint, parameters: parameters, credentials: credentials, method: method)
+        try Self.requireSuccess(http, data)
+        #else
         try await OAuthHTTP.withSession(policy: .never, purpose: "token", reaching: endpoint) { session in
             try await URLSessionTokenTransport(session: session).revoke(
                 endpoint: endpoint, parameters: parameters, credentials: credentials, method: method)
         }
+        #endif
     }
 }

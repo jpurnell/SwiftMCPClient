@@ -232,16 +232,28 @@ struct StreamableHTTPResumptionTests {
         _ = try await transport.receive()
         try await transport.disconnect()
 
-        // Sampled after things settle, not at the instant of disconnect. An open already on
-        // the wire when disconnect was called still lands afterwards, and counting it as a
-        // reconnect blamed the loop for a request it had made while it was still running.
-        try await Task.sleep(for: .milliseconds(200))
-        let afterDisconnect = await server.serverStreamOpens.count
-        // Long enough that a live reconnect loop would have opened several more.
-        try await Task.sleep(for: .milliseconds(400))
+        // The loop reports its own end, which says what a count of opens can only suggest. It
+        // is not left to chance whether the loop was merely quiet.
+        var waited = Duration.zero
+        while await transport.serverStreamEnding == nil, waited < .seconds(10) {
+            try await Task.sleep(for: .milliseconds(20))
+            waited += .milliseconds(20)
+        }
+        #expect(await transport.serverStreamEnding == .cancelled,
+                "the reconnect loop was still running ten seconds after disconnect")
 
-        #expect(await server.serverStreamOpens.count == afterDisconnect,
+        // Counted by the transport, not at the server. A `GET` the loop had sent just before
+        // `disconnect()` ran reached the stub more than half a second after it, on a loaded
+        // machine, because the stub shares its event loops with every other test: a count taken
+        // there measures how busy the machine is. The loop has ended; what is asked is whether
+        // anything starts another stream afterwards, and the transport knows that exactly.
+        let issued = await transport.serverStreamOpensIssued
+        // Long enough that a live reconnect loop would have issued several more: it reopens a
+        // stream that closes every few hundred milliseconds.
+        try await Task.sleep(for: .milliseconds(800))
+        #expect(await transport.serverStreamOpensIssued == issued,
                 "the stream kept reconnecting after disconnect")
+        #expect(await transport.serverStreamEnding == .cancelled)
 
         await server.stop()
     }
