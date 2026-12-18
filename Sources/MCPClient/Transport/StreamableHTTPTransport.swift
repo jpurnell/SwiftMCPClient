@@ -125,6 +125,11 @@ public actor StreamableHTTPTransport: MCPTransport {
     /// Why the server stream's loop ended; `nil` while it is running or was never started.
     private(set) var serverStreamEnding: ServerStreamEnding?
 
+    /// How many times the loop has asked the server to open the stream, the first time and every
+    /// reconnect. Test visibility only: what a server has received depends on how fast the
+    /// server is, and this does not.
+    private(set) var serverStreamOpensIssued = 0
+
     /// Whether every response stream handed to the background has finished — delivered,
     /// failed, and, if it was going to be, resumed. Test visibility only.
     private(set) var finishedResponsePumps = 0
@@ -340,6 +345,7 @@ public actor StreamableHTTPTransport: MCPTransport {
                 return
             }
 
+            serverStreamOpensIssued += 1
             do {
                 guard let body = try await openServerStream(resuming: isReconnect ? .get : nil) else {
                     serverStreamEnding = .notOffered
@@ -445,6 +451,19 @@ public actor StreamableHTTPTransport: MCPTransport {
 
     /// The headers currently sent with each request. Test visibility only.
     var currentHeaders: [String: String] { headers }
+
+    /// A transport released without ``disconnect()`` still shuts its HTTP client down:
+    /// `AsyncHTTPClient` traps in `deinit` over a client that never was, which ends the process.
+    /// No session `DELETE` is sent from here; only `disconnect()` can wait for one.
+    deinit {
+        serverStreamTask?.cancel()
+        // lifecycle: released mid-response, so there is nobody left to read the bodies.
+        for pump in responsePumps {
+            pump.cancel()
+        }
+        // silent: nothing is left to report a failed shutdown to
+        httpClient?.shutdown { _ in }
+    }
 
     /// Create the HTTP client for subsequent requests.
     public func connect() async throws {

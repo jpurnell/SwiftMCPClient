@@ -98,14 +98,6 @@ actor FaultStubServer {
         self.channel = nil
         channel.close(promise: nil)
     }
-
-    /// Stops listening and returns once the port is closed, so that a connection to it is
-    /// refused rather than racing the close.
-    func stopAndWait() async throws {
-        guard let channel else { return }
-        self.channel = nil
-        try await channel.close().get()
-    }
 }
 
 /// A count shared between a listener's connections and the test reading it.
@@ -162,7 +154,13 @@ private final class FaultHandler: ChannelInboundHandler, @unchecked Sendable {
             buffer.writeString(text)
             let bound = NIOLoopBound(context, eventLoop: context.eventLoop)
             context.writeAndFlush(wrapOutboundOut(buffer)).whenComplete { _ in
-                bound.value.close(promise: nil)
+                // Not closed at once. A client that reads the garbage and then the close reports
+                // the garbage; one that sees the close first, which a loaded machine allows on
+                // some stacks, reports a server that hung up, and the test is then about which
+                // arrived first. The client ends the connection when it has read enough; this
+                // is only so that one that never does does not hold the port.
+                let loop = bound.value.eventLoop
+                loop.scheduleTask(in: .seconds(10)) { bound.value.close(promise: nil) }
             }
         case .byMethod(let get, let other):
             // Only the read that begins a request is answered; a body arriving in a second

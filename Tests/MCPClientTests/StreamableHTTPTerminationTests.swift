@@ -123,11 +123,13 @@ struct StreamableHTTPTerminationTests {
           .timeLimit(.minutes(1)))
     func stalledProviderDoesNotHangDisconnect() async throws {
         let server = try await RedirectStubServer.start(kind: .streamable, session: Watched.session)
-        // Answers the one ask the opening POST makes, then stalls.
+        // Answers the one ask the opening POST makes, then stalls. The timeout is the bound on
+        // `disconnect()` and also the opening POST's deadline, and nothing here measures it:
+        // 0.5 s made the POST the thing that failed whenever the machine was slow.
         let stalling = StallingProvider(answersFirst: 1)
         let transport = try await Self.session(
             on: server, headers: ["Authorization": Watched.staticAuthorization],
-            provider: stalling.provider, timeout: 0.5)
+            provider: stalling.provider, timeout: 5)
 
         // If `disconnect()` waited for the provider it would never return, so a watchdog
         // releases the provider after far longer than the bound — and the assertion is on
