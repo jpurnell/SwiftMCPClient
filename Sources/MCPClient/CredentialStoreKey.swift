@@ -14,8 +14,9 @@ import SwiftKeychain
 /// protects nothing at all. One key in the Keychain, one encrypted file next to the app's
 /// other state.
 ///
-/// The Keychain itself is SwiftKeychain's: pass any `KeychainAccess`, such as its
-/// `InMemoryKeychain` in tests. Errors are SwiftKeychain's `KeychainError`.
+/// The Keychain behind it is SwiftKeychain's, and no SwiftKeychain type is in this type's
+/// public interface (1.0.0): the Keychain is injected only inside the package, where tests
+/// give it an `InMemoryKeychain`, and a refusal is thrown as ``CredentialStoreKeyError``.
 public struct CredentialStoreKey: Sendable {
 
     /// The Keychain item the key is kept in.
@@ -24,7 +25,7 @@ public struct CredentialStoreKey: Sendable {
     /// anywhere else is a key that is not found, and a key that is not found is replaced by a
     /// new one that cannot open any credential sealed before it. Kept on this device, readable
     /// after the first unlock, never synchronized, in the application's own access group.
-    public static let item = KeychainItem(
+    static let item = KeychainItem(
         service: "com.swiftmcpclient.credential-store",
         account: "credential-encryption-key",
         accessibility: .afterFirstUnlockThisDeviceOnly,
@@ -32,17 +33,21 @@ public struct CredentialStoreKey: Sendable {
         accessGroup: nil)
 
     /// Where the key is kept.
-    public let keychain: any KeychainAccess
+    let keychain: any KeychainAccess
 
-    /// Creates an accessor for the credential key.
+    /// Creates an accessor for the credential key in the system Keychain.
     ///
-    /// The default is the system Keychain without the data-protection keychain, which on
-    /// macOS means the login keychain. That is where every earlier version stored the key, and
-    /// where an unsigned command-line build can store one at all. On iOS there is only one
-    /// keychain and the choice is ignored.
-    ///
-    /// - Parameter keychain: Where the key is kept.
-    public init(keychain: any KeychainAccess = SystemKeychain(dataProtection: false)) {
+    /// The system Keychain is used without the data-protection keychain, which on macOS means
+    /// the login keychain. That is where every earlier version stored the key, and where an
+    /// unsigned command-line build can store one at all. On iOS there is only one keychain
+    /// and the choice is ignored.
+    public init() {
+        self.init(keychain: SystemKeychain(dataProtection: false))
+    }
+
+    /// Creates an accessor over any Keychain. Package-internal: tests pass an
+    /// `InMemoryKeychain` or one that refuses.
+    init(keychain: any KeychainAccess) {
         self.keychain = keychain
     }
 
@@ -59,9 +64,13 @@ public struct CredentialStoreKey: Sendable {
     /// that one is returned.
     ///
     /// - Returns: The key.
-    /// - Throws: `KeychainError`.
-    public func loadOrCreate() throws(KeychainError) -> SymmetricKey {
-        SymmetricKey(data: try KeychainKey.loadOrCreate(Self.item, using: keychain))
+    /// - Throws: ``CredentialStoreKeyError``.
+    public func loadOrCreate() throws(CredentialStoreKeyError) -> SymmetricKey {
+        do {
+            return SymmetricKey(data: try KeychainKey.loadOrCreate(Self.item, using: keychain))
+        } catch {
+            throw CredentialStoreKeyError(error)
+        }
     }
 
     /// Removes the stored key.
@@ -70,9 +79,53 @@ public struct CredentialStoreKey: Sendable {
     /// caller discards every stored credential at once without reaching each one. Removing a
     /// key that is not there is not an error.
     ///
-    /// - Throws: `KeychainError`.
-    public func delete() throws(KeychainError) {
-        try keychain.delete(Self.item)
+    /// - Throws: ``CredentialStoreKeyError``.
+    public func delete() throws(CredentialStoreKeyError) {
+        do {
+            try keychain.delete(Self.item)
+        } catch {
+            throw CredentialStoreKeyError(error)
+        }
+    }
+}
+
+/// Why the Keychain refused to give up or keep the credential key.
+///
+/// This package's own type, so that code using ``CredentialStoreKey`` or
+/// ``MCPOAuthSession/persistent(directory:setup:)`` need not import SwiftKeychain to catch
+/// it. One case for each refusal SwiftKeychain reports. It carries statuses and reasons,
+/// never the key.
+public enum CredentialStoreKeyError: Error, Equatable, Sendable {
+
+    /// The device is locked, or the item can't be read until it is unlocked. Not "signed
+    /// out": the key may well be there.
+    case locked
+
+    /// The process lacks the entitlement the Keychain item needs, as an unsigned
+    /// command-line tool does for the data-protection keychain.
+    case missingEntitlement
+
+    /// The stored item is not a key of the right size. It is refused rather than replaced.
+    case malformed(String)
+
+    /// Any other Keychain status, carried as it came.
+    case status(Int32)
+
+    /// The person dismissed the Keychain prompt.
+    case cancelled
+
+    /// The person tried to confirm it was them, and couldn't.
+    case authenticationFailed
+
+    init(_ error: KeychainError) {
+        switch error {
+        case .locked: self = .locked
+        case .missingEntitlement: self = .missingEntitlement
+        case .malformed(let reason): self = .malformed(reason)
+        case .status(let status): self = .status(status)
+        case .cancelled: self = .cancelled
+        case .authenticationFailed: self = .authenticationFailed
+        }
     }
 }
 #endif

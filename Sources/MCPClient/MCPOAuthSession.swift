@@ -91,7 +91,7 @@ public actor MCPOAuthSession {
     /// deployment already has — which is the decision this method takes on an Apple platform.
     ///
     /// - Returns: A session backed by encrypted storage.
-    /// - Throws: SwiftKeychain's `KeychainError` if the Keychain refused, or a file error.
+    /// - Throws: ``CredentialStoreKeyError`` if the Keychain refused, or a file error.
     public static func persistent(
         directory: URL? = nil,
         setup: MCPOAuthSetup = MCPOAuthSetup()

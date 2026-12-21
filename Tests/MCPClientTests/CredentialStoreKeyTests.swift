@@ -4,7 +4,7 @@ import Testing
 import Crypto
 import SwiftKeychain
 import os
-import MCPClient
+@testable import MCPClient
 
 /// The key that every stored credential is sealed with.
 ///
@@ -114,7 +114,7 @@ struct CredentialStoreKeyTests {
         let malformed = Data([1, 2, 3])
         try keychain.store(malformed, as: CredentialStoreKey.item)
 
-        let error = #expect(throws: KeychainError.self) {
+        let error = #expect(throws: CredentialStoreKeyError.self) {
             try CredentialStoreKey(keychain: keychain).loadOrCreate()
         }
         guard case .malformed = error else {
@@ -130,7 +130,7 @@ struct CredentialStoreKeyTests {
     func lockedKeychainReported() {
         let keychain = RefusingKeychain(refuseReads: .locked)
 
-        #expect(throws: KeychainError.locked) {
+        #expect(throws: CredentialStoreKeyError.locked) {
             try CredentialStoreKey(keychain: keychain).loadOrCreate()
         }
         #expect(keychain.attemptedWrite == false, "a key was written while the keychain was locked")
@@ -142,7 +142,7 @@ struct CredentialStoreKeyTests {
     func failedWriteReported() {
         let keychain = RefusingKeychain(refuseWrites: .missingEntitlement)
 
-        #expect(throws: KeychainError.missingEntitlement) {
+        #expect(throws: CredentialStoreKeyError.missingEntitlement) {
             try CredentialStoreKey(keychain: keychain).loadOrCreate()
         }
     }
@@ -186,6 +186,34 @@ struct CredentialStoreKeyTests {
         let stored = try #require(try keychain.data(for: CredentialStoreKey.item))
         #expect(stored.count == 32)
         #expect(SymmetricKey(data: stored) == created)
+    }
+
+    // MARK: - The public error is this package's own (1.0.0)
+
+    /// Rule 6 of the 1.0 bar: no 0.x type in a public signature. SwiftKeychain's `KeychainError`
+    /// is thrown inside; what a caller catches is `CredentialStoreKeyError`, one case for each.
+    @Test("Every Keychain refusal maps to the matching public case")
+    func errorMapping() {
+        let pairs: [(KeychainError, CredentialStoreKeyError)] = [
+            (.locked, .locked),
+            (.missingEntitlement, .missingEntitlement),
+            (.malformed("x"), .malformed("x")),
+            (.status(-25300), .status(-25300)),
+            (.cancelled, .cancelled),
+            (.authenticationFailed, .authenticationFailed),
+        ]
+        for (inner, expected) in pairs {
+            #expect(CredentialStoreKeyError(inner) == expected)
+        }
+    }
+
+    /// A refused delete is reported in the public type as well.
+    @Test("A refused delete is reported as the public error")
+    func refusedDeleteReported() {
+        let keychain = RefusingKeychain(refuseWrites: .locked)
+        #expect(throws: CredentialStoreKeyError.locked) {
+            try CredentialStoreKey(keychain: keychain).delete()
+        }
     }
 }
 
