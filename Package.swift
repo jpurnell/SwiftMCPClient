@@ -141,13 +141,16 @@ let package = Package(
         // otherwise be implemented once here and once there, and the two would drift in ways
         // only a live server would reveal.
         //
-        // Pinned exactly. Tracking a branch would let a build change because the SDK moved.
+        // An open range inside the 2026 calendar major (1.0.0): a package that depends on this
+        // client and on SwiftMCPServer, which names the same SDK, is not forced onto one tag.
+        // The SDK's types appear in this client's public interface (`MCPTask`, `Discover`,
+        // `InputRequest`), so a 2027 major here is a major release of this package too.
         //
         // `swift-mcp-sdk`, not `swift-sdk` — the same identity problem as above. Both are
         // public and both carry this tag, so the choice is not about access: it is that a
         // package can only be one of them, and anything depending on this client and on
         // SwiftMCPServer together must agree on which.
-        .package(url: "https://github.com/jpurnell/swift-mcp-sdk", exact: "2026.7.28"),
+        .package(url: "https://github.com/jpurnell/swift-mcp-sdk", from: "2026.7.28"),
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.24.0"),
         // Already present transitively via websocket-kit; declared because the OAuth loopback
         // listener uses it directly.

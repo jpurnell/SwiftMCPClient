@@ -1,5 +1,5 @@
 {
-  "originHash" : "d00cfe2f7c728a2cdc624f8d16d0d12b89c17b9b5ac7aa303a483eab601d2388",
+  "originHash" : "cdd339e816e7db705fd5c22872ff56908957ea412189d2d170de8850cac0dae4",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -150,8 +150,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/swift-mcp-sdk",
       "state" : {
-        "revision" : "56dc4a930d6501048d67c11467ee10235c8305ba",
-        "version" : "2026.7.28"
+        "revision" : "b0de4dd7254100563b93934e9a017b075ec2d6ce",
+        "version" : "2026.7.29"
       }
     },
     {

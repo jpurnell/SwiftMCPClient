@@ -101,12 +101,25 @@ struct TransportErrorRedactionTests {
     func unparseableEndpointIsNotQuoted(_ raw: String) throws {
         let stream = try requireURL("https://good.example/sse")
         var caught: (any Error)?
+        var accepted: URL?
         do {
-            _ = try HTTPSSETransport.resolveEndpoint(raw, against: stream)
+            accepted = try HTTPSSETransport.resolveEndpoint(raw, against: stream)
         } catch {
             caught = error
         }
-        let error = try #require(caught, "\(raw) was accepted")
+        // Whether a string with an invalid scheme parses is the platform's `URL` to say: on
+        // macOS it does not, and the transport refuses it; on Linux with Swift 6.4 the same
+        // string reads as a relative path, which resolves under the stream's own origin and is
+        // sent nowhere else. Either is safe. What is not is a different origin, or an error
+        // that quotes the endpoint.
+        if let accepted {
+            #expect(caught == nil)
+            #expect(
+                HTTPOrigin.description(of: accepted) == HTTPOrigin.description(of: stream),
+                "\(raw) was accepted on another origin: \(accepted.absoluteString)")
+            return
+        }
+        let error = try #require(caught, "\(raw) was neither refused nor accepted")
         for text in Self.renderings(of: error) {
             #expect(!text.contains(Watched.session), "the error quotes the endpoint: \(text)")
         }
