@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-21
+
+1.0.0 freezes the public API of the `MCPClient` product on purpose: the list is in `project/plans/proposals/OneZeroOnePager.md` (a local planning file; `project/` is not in the repository), and from here a removed or changed public symbol is a major release. It is 0.20.0 plus one breaking change, forced by the 1.0 bar's rule that no type from a 0.x package appears in a public signature, and two dependency-range changes. The 0.11.0 plan called this release "a 1.0 candidate in all but name" and said it would be 1.0.0 unchanged if nothing surfaced; something did (below), so it is not unchanged.
+
+### Breaking — `CredentialStoreKey` no longer names SwiftKeychain's types
+- `CredentialStoreKey.init(keychain:)`, `.keychain` and `.item` are no longer public. `CredentialStoreKey()` uses the system Keychain, as the default argument did. They took or returned SwiftKeychain's `KeychainAccess` and `KeychainItem`, and SwiftKeychain is 0.5.1.
+- `loadOrCreate()` and `delete()` throw the new **`CredentialStoreKeyError`** (`.locked`, `.missingEntitlement`, `.malformed(_:)`, `.status(_:)`, `.cancelled`, `.authenticationFailed`: one case for each of SwiftKeychain's), where they threw `KeychainError`. `MCPOAuthSession.persistent()` throws it too. A caller no longer imports SwiftKeychain to catch it.
+- **Stored credentials are unaffected.** The Keychain item (service, account, accessibility, no synchronization, no access group) is unchanged and its identity is still pinned by tests, so the same key is found and nobody signs in again.
+- Migration: see "Migrating to 1.0.0" in the DocC `MigrationGuide`. Code that passed its own `KeychainAccess` (an `InMemoryKeychain` in a test) has no hook now; build the session from `EncryptedFileClientStorage` and a key of your own in tests.
+- Why this and not SwiftKeychain 1.0.0: that is another repository's release, and the owner's decision (open item D2 in the one-pager). If SwiftKeychain reaches 1.0.0 the hook can come back in a 1.1.0, which is additive.
+
+### Changed (the dependency ranges)
+- **`swift-mcp-sdk` is `from: "2026.7.28"`** (was `exact: "2026.7.28"`). An `exact` pin in a library blocks every consumer that wants another SDK tag. `Package.resolved` moves it to 2026.7.29, and the suite passes on it. The SDK's types appear in four public signatures (`MCPClientConnection.discoverServer`, `callToolFulfillingInput`, `awaitTask`, `listen(for:)`); SDK 2027 would be a major release of this package.
+- swift-oauth stays `from: "1.1.0"`; no pre-release, branch, revision or local path is named anywhere in the manifest.
+
+### Added
+- `Scripts/audit-public-api.sh` dumps the public symbol graph and fails if a public declaration names a type from a module outside an allow list (the standard library, Foundation, CryptoKit and Crypto, the MCP SDK, swift-oauth). Run it after changing a public signature. It found `SwiftKeychain` and nothing else; it reports 541 public symbols.
+
+### Fixed (a test, no library source)
+- "An unparseable endpoint event is not quoted in the error" failed on Linux with Swift 6.4.3 for the input `ht!tps://x/?sessionId=...`: Foundation there reads it as a relative path, which resolves on the stream's own origin and is accepted, where on macOS it does not parse and is refused. Accepting it is safe (nothing is sent to another origin), so the test now takes either outcome and still fails on an error that quotes the endpoint or on a different origin.
+
+### Changed (annotation text only)
+- Fourteen `// silent:` and `// logging:` annotations whose reason the quality gate rejected as too short or as repeating another (reported as "suppressed, not validated") now carry a reason that says why the failure is ignored or why the logged text is safe. No code changed. Gate: 0 suppressed, 60 acknowledged.
+
+### Verified
+- macOS, Swift 6.4.3: 765 `MCPClientTests` (763 before, plus 2 for `CredentialStoreKeyError`) and 8 `MCPExplorerTests` pass.
+- Linux, Swift 6.4.3, x86_64, Starscream (12 cores), from a scratch copy with `swift package --disable-dependency-cache resolve`: 738 tests (the `CredentialStoreKey` tests are Apple-only), 10 of 10 full runs pass with no crash and no failed test. The first run, before the test fix above, failed once.
+- Not verified: a live authorization server and Apollo (`LiveApolloTests` needs `MCP_LIVE_APOLLO` and the owner's credentials); CI on GitHub Actions at this tag (the workflow runs the `swift:6.2` container) until a push has run it.
+
 ## [0.20.0] — 2026-12-17
 
 ### Fixed
@@ -1214,7 +1243,8 @@ and Linux.
 - TransportGuide DocC article
 - Initial MCPClient package with HTTP/SSE transport
 
-[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.20.0...v1.0.0
 [0.20.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.17.0...v0.18.0

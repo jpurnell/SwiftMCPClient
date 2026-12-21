@@ -267,7 +267,7 @@ final class MCPViewModel {
         notificationTask = nil
 
         if let client {
-            try? await client.disconnect() // silent: best-effort cleanup during disconnect
+            try? await client.disconnect() // silent: the explorer is dropping the connection anyway, so a failed disconnect is not shown to the user
         }
         client = nil
         connectionState = .disconnected

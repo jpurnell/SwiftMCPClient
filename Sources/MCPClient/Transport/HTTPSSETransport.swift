@@ -263,7 +263,7 @@ public actor HTTPSSETransport: MCPTransport {
             } catch let MCPError.responseTooLarge(limit, reason) {
                 // Not retried either: the stream's first event is the same size next time,
                 // and every attempt reads up to the limit again to find that out.
-                // logging: swift-log has no privacy annotations; the limit and the configured origin — nothing the server sent
+                // logging: the foreground connect read hit its cap, and the text carries only a byte count and the configured origin
                 logger.error("Stopped reading the SSE stream: \(reason)")
                 if let client = httpClient {
                     httpClient = nil
@@ -282,7 +282,7 @@ public actor HTTPSSETransport: MCPTransport {
                 // Clean up the HTTP client on failure so it doesn't leak
                 if let client = httpClient {
                     httpClient = nil
-                    // silent: best-effort cleanup during retry loop
+                    // silent: the client being replaced for the next attempt, whose shutdown failure changes nothing
                     try? await client.shutdown()
                 }
             }
@@ -317,7 +317,7 @@ public actor HTTPSSETransport: MCPTransport {
         // Shut down the HTTP client
         if let client = httpClient {
             httpClient = nil
-            // silent: best-effort shutdown during disconnect
+            // silent: disconnect is already ending the session, so a failed client shutdown has no caller to inform
             try? await client.shutdown()
         }
     }
@@ -670,7 +670,7 @@ public actor HTTPSSETransport: MCPTransport {
                 // logging: an expected end, kept below warning so a real failure stands out
                 logger.debug("SSE stream cancelled by disconnect")
             } catch let MCPError.responseTooLarge(_, reason) {
-                // logging: swift-log has no privacy annotations; the limit and the configured origin — nothing the server sent
+                // logging: the background stream read hit its cap, and the text carries only a byte count and the configured origin
                 logger.error("Stopped reading the SSE stream: \(reason)")
             } catch {
                 // logging: swift-log has no privacy annotations; the failure's kind only — never the error's own text

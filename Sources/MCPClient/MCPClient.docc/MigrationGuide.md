@@ -529,10 +529,11 @@ do {
 }
 ```
 
-In tests, `CredentialStoreKey(keychain: InMemoryKeychain())` replaces a hand-written fake.
+~~In tests, `CredentialStoreKey(keychain: InMemoryKeychain())` replaces a hand-written fake.
 A fake of your own now conforms to SwiftKeychain's `KeychainAccess`, whose methods take a
-`KeychainItem` rather than a service and an account; ``CredentialStoreKey/item`` is the item
-the key lives in.
+`KeychainItem` rather than a service and an account; `CredentialStoreKey/item` is the item
+the key lives in.~~ **Removed in 1.0.0**: the Keychain hook is no longer public. See "Migrating
+to 1.0.0" at the end of this article.
 
 ### Platforms
 
@@ -540,3 +541,27 @@ the key lives in.
 the platforms SwiftKeychain supports. On tvOS and watchOS they are no longer compiled, as on
 Linux: construct the session with `EncryptedFileClientStorage` and
 ``EncryptedFileRegistrationStore`` and a key from the platform's own secret store.
+
+## Migrating to 1.0.0: no SwiftKeychain type in the public interface
+
+1.0.0 freezes the public API, and a frozen signature may not name a type from a 0.x package
+(SwiftKeychain is 0.5.1). ``CredentialStoreKey`` was the one place that did. It still keeps the
+same key in the same Keychain item, so **stored credentials are unaffected and nobody signs in
+again.** What changes:
+
+| Before 1.0.0 | In 1.0.0 |
+|---|---|
+| `CredentialStoreKey(keychain: any KeychainAccess)` | `CredentialStoreKey()`, which uses the system Keychain. The injection point is package-internal |
+| `CredentialStoreKey.keychain`, `CredentialStoreKey.item` | not public |
+| `throws(KeychainError)` from `loadOrCreate()` and `delete()` | `throws(CredentialStoreKeyError)`, with the same cases: `.locked`, `.missingEntitlement`, `.malformed(_:)`, `.status(_:)`, `.cancelled`, `.authenticationFailed` |
+| `MCPOAuthSession.persistent()` throws SwiftKeychain's `KeychainError` | throws ``CredentialStoreKeyError`` (or a file error) |
+
+A `catch .locked` written against `KeychainError` keeps compiling against ``CredentialStoreKeyError``
+when the thrown type is inferred, as in the example above. Code that handed in an
+`InMemoryKeychain` to test its own use of the key has nothing to hand it to: test against
+``MCPOAuthSession`` built from `EncryptedFileClientStorage` and a key of your own instead.
+`import SwiftKeychain` is no longer needed to use this package.
+
+Two further changes that reach a dependency graph rather than code: `swift-mcp-sdk` is
+`from: "2026.7.28"` where it was `exact: "2026.7.28"`, so another package may ask for a later
+2026 tag; and the manifest names no pre-release of anything.

@@ -203,7 +203,7 @@ public actor MCPClientConnection: MCPClientProtocol {
             // AsyncHTTPClient's shutdown-before-deinit precondition and crashes the
             // process in debug builds. Best-effort — the handshake error is the one
             // the caller needs to see.
-            // silent: cleanup must not mask the original failure
+            // silent: a failed disconnect here must not replace the handshake error being thrown
             try? await transport.disconnect()
             isConnected = false
             throw error
@@ -1178,7 +1178,7 @@ public actor MCPClientConnection: MCPClientProtocol {
                     return try JSONDecoder().decode(AnyCodableValue.self, from: resultData)
                 } catch {
                     let logger = Logger(label: "MCPClient.MCPClientConnection")
-                    // logging: error details needed for diagnostics
+                    // logging: the sampling handler is the application's own code, so its error text is the application's to see
                     logger.warning("sampling/createMessage handler failed: \(error.localizedDescription)")
                     return nil
                 }

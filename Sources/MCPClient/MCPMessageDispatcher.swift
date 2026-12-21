@@ -208,7 +208,7 @@ actor MCPMessageDispatcher {
                             "result": result ?? .object([:])
                         ]
                         if let responseData = try? JSONEncoder().encode(response) { // silent: best-effort response encoding
-                            try? await transport.send(responseData) // silent: best-effort response delivery
+                            try? await transport.send(responseData) // silent: the peer may already be gone, and a lost reply has no one left to tell
                         }
                     }
                 }

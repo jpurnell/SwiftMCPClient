@@ -419,7 +419,7 @@ public actor WebSocketTransport: MCPTransport {
 
         if let group = eventLoopGroup {
             eventLoopGroup = nil
-            // silent: best-effort shutdown during disconnect
+            // silent: disconnect is already ending the connection, so a failed event loop shutdown has no caller to inform
             try? await group.shutdownGracefully()
         }
     }

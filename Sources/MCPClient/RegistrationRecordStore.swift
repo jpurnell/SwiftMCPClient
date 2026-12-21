@@ -145,7 +145,7 @@ public actor EncryptedFileRegistrationStore: RegistrationRecordStore {
             // Distinct from the case above: a file that exists and cannot be read must not be
             // mistaken for a first run.
             let logger = Logger(label: "MCPClient.RegistrationRecordStore")
-            // logging: the underlying reason, which the thrown error deliberately does not carry
+            // logging: the file error behind a write that failed, kept out of the thrown StorageError on purpose
             logger.error("registration file could not be read: \(error.localizedDescription)")
             throw StorageError.cannotDecrypt
         }

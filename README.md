@@ -15,15 +15,16 @@ A Swift 6 client library for the [Model Context Protocol (MCP)](https://modelcon
 
 ## Requirements
 
-- Swift 6.0+
+- Swift 6.2+ (the package's tools version)
 - macOS 14+ / iOS 17+ / tvOS 17+ / watchOS 10+
-- Linux (Ubuntu 22.04+) — built and tested in CI
+- Linux (Ubuntu 22.04+) — built and tested in CI (Swift 6.2), and by hand on Swift 6.4.3 (see the CHANGELOG, 1.0.0)
 - `swift-oauth` version 1.1.0 or later (an open range). Since 1.0.0-rc.1 it checks RFC 9207 `iss` on the authorization redirect, which this client relies on (see the CHANGELOG, 0.18.0). It needs swift-crypto 5.2.0 or later. This client does no DPoP or JWS signing, so the DPoP and SwiftSigning changes reach it only through the resolved graph.
+- `swift-mcp-sdk` from 2026.7.28 (an open range within the 2026 calendar major; the SDK's types appear in a few public signatures, so a 2027 major would be a major release here).
 
 `MCPOAuthSession.persistent()` and `CredentialStoreKey`, which keep the key that seals stored
 credentials in the Keychain, are available on macOS, iOS and visionOS. They use
-[SwiftKeychain](https://github.com/jpurnell/SwiftKeychain) and take its `KeychainAccess`, so
-code that passes its own store (an `InMemoryKeychain` in tests, say) imports `SwiftKeychain`.
+[SwiftKeychain](https://github.com/jpurnell/SwiftKeychain) inside; since 1.0.0 none of its types is
+in this package's public interface, and a refusal is thrown as `CredentialStoreKeyError`.
 On Linux, tvOS and watchOS, build the session from `EncryptedFileClientStorage` and
 `EncryptedFileRegistrationStore` with a key from that platform's own secret store.
 
@@ -33,7 +34,7 @@ Add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/jpurnell/SwiftMCPClient.git", branch: "main")
+    .package(url: "https://github.com/jpurnell/SwiftMCPClient.git", from: "1.0.0")
 ]
 ```
 

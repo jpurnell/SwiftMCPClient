@@ -520,7 +520,7 @@ public actor StreamableHTTPTransport: MCPTransport {
 
         if let client = httpClient {
             httpClient = nil
-            // silent: best-effort shutdown during disconnect
+            // silent: disconnect is already ending the session, so a failed client shutdown has no caller to inform
             try? await client.shutdown()
         }
     }
@@ -723,7 +723,7 @@ public actor StreamableHTTPTransport: MCPTransport {
             // Not resumed: a resumption asks for the events after the last one seen, and the
             // first of those is the one that was too large. The request it answered is lost,
             // and so is failed, below.
-            // logging: swift-log has no privacy annotations; the limit and the configured origin — nothing the server sent
+            // logging: swift-log has no privacy annotations; an abandoned stream is reported by its byte limit and origin only
             logger.error("abandoned a response stream: \(reason)")
             if !answered { failLostRequest(idValue) }
         } catch {
