@@ -31,7 +31,7 @@ public struct MCPAnnotations: Codable, Sendable, Equatable {
 /// Role identifier used in MCP annotations and prompt messages.
 public enum MCPRole: String, Codable, Sendable, Equatable {
     case user
-    case assistant // LIVE: part of MCP protocol specification
+    case assistant // LIVE: the assistant role is part of the MCP protocol specification and arrives from servers
 }
 
 /// A resource exposed by an MCP server.

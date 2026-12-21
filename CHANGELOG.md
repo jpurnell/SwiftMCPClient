@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "An unparseable endpoint event is not quoted in the error" failed on Linux with Swift 6.4.3 for the input `ht!tps://x/?sessionId=...`: Foundation there reads it as a relative path, which resolves on the stream's own origin and is accepted, where on macOS it does not parse and is refused. Accepting it is safe (nothing is sent to another origin), so the test now takes either outcome and still fails on an error that quotes the endpoint or on a different origin.
 
 ### Changed (annotation text only)
-- Fourteen `// silent:` and `// logging:` annotations whose reason the quality gate rejected as too short or as repeating another (reported as "suppressed, not validated") now carry a reason that says why the failure is ignored or why the logged text is safe. No code changed. Gate: 0 suppressed, 60 acknowledged.
+- Sixteen `// silent:`, `// logging:`, `// LIVE:` and `lifecycle:exempt` annotations whose reason the quality gate rejected as too short or as repeating another (reported as "suppressed, not validated") now carry a reason that says why the failure is ignored or why the logged text is safe. No code changed. Gate (`--check all --strict`): 53 of 53 checkers, 0 errors, 0 warnings, 0 suppressed.
 
 ### Verified
 - macOS, Swift 6.4.3: 765 `MCPClientTests` (763 before, plus 2 for `CredentialStoreKeyError`) and 8 `MCPExplorerTests` pass.

@@ -155,7 +155,7 @@ final class MCPViewModel {
     var lastError: String?
 
     private var client: MCPClientConnection?
-    private var notificationTask: Task<Void, Never>? // lifecycle:exempt — cancelled in disconnect() and consumeNotifications()
+    private var notificationTask: Task<Void, Never>? // lifecycle:exempt — the task is cancelled in disconnect() and again in consumeNotifications() before a new one starts
 
     // MARK: - Connection
 
