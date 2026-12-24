@@ -12,7 +12,7 @@ package appears in a public signature. A removed or changed public symbol is a m
 ## Where to start
 
 1. `project/master_plan.md` (Last Updated says what was reconciled), then `CHANGELOG.md` `[Unreleased]`.
-2. Owner-only items still open after 1.0.0: one live Apollo run (`LiveApolloTests`, `MCP_LIVE_APOLLO`), the
+2. Owner-only items still open after 1.0.0: ~~one live Apollo run~~ (done 2026-12-23, all four pass; see CHANGELOG Unreleased), the
    stack-map overlay diff (G7), and whether SwiftKeychain goes to 1.0.0 so the Keychain hook can return in a
    1.1.0 (additive). See the one-pager.
 3. Known gaps, unchanged: `WebSocketTransport` and `StdioTransport` have no message size limit

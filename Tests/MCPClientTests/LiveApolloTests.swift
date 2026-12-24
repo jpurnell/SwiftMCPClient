@@ -255,13 +255,23 @@ enum LiveApollo {
     }
 
     /// The credential currently on file for a server.
+    ///
+    /// Keyed the way the session keys it: by the **issuer** that discovery reports, not by the
+    /// MCP server's host (SEP-2352; see `MCPOAuthSetup.discover`). This helper looked a record up
+    /// under the host until 2026-12-23, so it read a record left by an older client, whose expiry
+    /// was months in the past and which a refresh never touched. That made the forced-refresh test
+    /// report "the provider returned the same token" and "did not rotate" about a record the
+    /// session was not using.
     static func credential(of session: MCPOAuthSession, server: URL) async -> StoredCredential? {
-        let identifier = server.host() ?? "mcp"
+        let hostName = server.host() ?? "mcp"
+        guard let discovered = try? await MCPOAuthSetup().discover(server: server, identifier: hostName) else {
+            return nil
+        }
         let storage = try? EncryptedFileClientStorage(
             url: try applicationSupport().appending(path: "credentials.enc"),
             key: try CredentialStoreKey().loadOrCreate())
         return try? await storage?.credential(for: ConnectionID(
-            tenant: "local", provider: identifier, account: server.absoluteString))
+            tenant: "local", provider: discovered.configuration.identifier, account: server.absoluteString))
     }
 
     /// Where the running application keeps its state.

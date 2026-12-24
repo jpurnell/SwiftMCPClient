@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Verified
+- **Live Apollo run, 2026-12-23** (`LiveApolloTests`, `MCP_LIVE_APOLLO=1`, against `https://mcp.apollo.io/mcp`, which is Apollo.io): all four tests pass on 1.0.0. Restore or sign-in works after the browser consent. Apollo answers POST `200` as one JSON document with no session id, and answers the server-stream `GET` with `405`. A forced `401` is retried once and recovers (108 tools listed). A forced refresh **rotates the refresh token**, the stored credential changes, the new access token has about 30 days left, and 108 tools are listed with it.
+- **R1 matrix, 2026-12-23**, against SwiftMCPServer 9.2.0 on the kit transport (`deps/swiftmcpclient-1.0.0`, `5d7b3098`; `SwiftMCPServer/scripts/r1`), HTTP/1.1 and HTTP/2: 100 rows, 0 failures. Sign-in, a forced refresh with rotation, two concurrent refreshes joined into one exchange, a forced `401` retried once, the same-token refresh race over one HTTP/2 connection (`[200, 400]`, no hang), a call after 90 s idle (0.22 s), 10 calls over 100 s with the GET stream open, and a mid-call stream cut (the caller sees the error; the next call works). Run through an ssh tunnel to the host, not directly.
+
+### Fixed
+- `LiveApolloTests`: the helper that reads the stored credential looked it up by host name. The session keys credentials by the issuer found in discovery (SEP-2352), so the helper read a stale record and the forced-refresh test failed. It now looks up by the discovered issuer. Test-only; nothing in `Sources/` changed.
+
 ## [1.0.0] — 2026-12-21
 
 1.0.0 freezes the public API of the `MCPClient` product on purpose: the list is in `project/plans/proposals/OneZeroOnePager.md` (a local planning file; `project/` is not in the repository), and from here a removed or changed public symbol is a major release. It is 0.20.0 plus one breaking change, forced by the 1.0 bar's rule that no type from a 0.x package appears in a public signature, and two dependency-range changes. The 0.11.0 plan called this release "a 1.0 candidate in all but name" and said it would be 1.0.0 unchanged if nothing surfaced; something did (below), so it is not unchanged.
