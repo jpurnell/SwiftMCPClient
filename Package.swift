@@ -169,7 +169,7 @@ let package = Package(
         // Where the credential store's key lives, in place of SecItem code written here. No
         // traits: the core store and `KeychainKey` are all this needs, and SwiftPM resolves
         // nothing a disabled trait names.
-        .package(url: "https://github.com/jpurnell/SwiftKeychain.git", from: "0.1.1"),
+        .package(url: "https://github.com/jpurnell/SwiftKeychain.git", from: "1.0.0"),
     ],
     targets: targets
 )

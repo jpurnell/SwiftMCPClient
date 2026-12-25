@@ -1,5 +1,5 @@
 {
-  "originHash" : "cdd339e816e7db705fd5c22872ff56908957ea412189d2d170de8850cac0dae4",
+  "originHash" : "cdc2d2a9e13cd4d6432d12ada1c9ab90b167e4fc8362c5ab28940b85635930f5",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -249,8 +249,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftKeychain.git",
       "state" : {
-        "revision" : "2dbf3833dfb3f80a4b3b6d5a92d4664c0f5c6faa",
-        "version" : "0.4.0"
+        "revision" : "c4dc91341336dd4538d9662e0a142c1647efa12b",
+        "version" : "1.0.0"
       }
     },
     {

@@ -192,7 +192,7 @@ struct CredentialStoreKeyTests {
 
     /// Rule 6 of the 1.0 bar: no 0.x type in a public signature. SwiftKeychain's `KeychainError`
     /// is thrown inside; what a caller catches is `CredentialStoreKeyError`, one case for each.
-    @Test("Every Keychain refusal maps to the matching public case")
+    @Test("Every Keychain refusal maps to the matching public case, a listing refusal to locked")
     func errorMapping() {
         let pairs: [(KeychainError, CredentialStoreKeyError)] = [
             (.locked, .locked),
@@ -201,6 +201,7 @@ struct CredentialStoreKeyTests {
             (.status(-25300), .status(-25300)),
             (.cancelled, .cancelled),
             (.authenticationFailed, .authenticationFailed),
+            (.listingNeedsInteraction, .locked),
         ]
         for (inner, expected) in pairs {
             #expect(CredentialStoreKeyError(inner) == expected)

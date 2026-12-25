@@ -93,8 +93,9 @@ public struct CredentialStoreKey: Sendable {
 ///
 /// This package's own type, so that code using ``CredentialStoreKey`` or
 /// ``MCPOAuthSession/persistent(directory:setup:)`` need not import SwiftKeychain to catch
-/// it. One case for each refusal SwiftKeychain reports. It carries statuses and reasons,
-/// never the key.
+/// it. One case for each refusal SwiftKeychain reports when reading or keeping an item; its
+/// listing refusal, which this package never meets, is ``locked``. It carries statuses and
+/// reasons, never the key.
 public enum CredentialStoreKeyError: Error, Equatable, Sendable {
 
     /// The device is locked, or the item can't be read until it is unlocked. Not "signed
@@ -125,6 +126,9 @@ public enum CredentialStoreKeyError: Error, Equatable, Sendable {
         case .status(let status): self = .status(status)
         case .cancelled: self = .cancelled
         case .authenticationFailed: self = .authenticationFailed
+        // Only a listing throws this, and the credential store never lists. SwiftKeychain 0.x
+        // reported the same refusal as `locked`, so a caller sees what it saw before.
+        case .listingNeedsInteraction: self = .locked
         }
     }
 }
