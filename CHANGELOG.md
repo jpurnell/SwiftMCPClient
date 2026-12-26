@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
 ### Changed
 - **SwiftKeychain 1.0.0.** `Package.swift` requires `from: "1.0.0"` (was `0.1.1`); `Package.resolved` moves SwiftKeychain from 0.4.0 to 1.0.0. SwiftKeychain 1.0 added `KeychainError.listingNeedsInteraction`; `CredentialStoreKeyError` maps it to `.locked`, which is how 0.x reported the same refusal, and the credential store never lists, so a caller sees nothing new. No public API change: `CredentialStoreKeyError` keeps its cases. An app that also depends on SwiftKeychain directly must allow 1.x.
 
@@ -1253,7 +1255,8 @@ and Linux.
 - TransportGuide DocC article
 - Initial MCPClient package with HTTP/SSE transport
 
-[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.20.0...v1.0.0
 [0.20.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.18.0...v0.19.0
