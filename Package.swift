@@ -22,6 +22,10 @@ var targets: [Target] = [
             // `WebSocketErrorCode`, to tell a message that went past its limit from a socket that
             // simply closed. Reached through WebSocketKit until the transport named a type of its own.
             .product(name: "NIOWebSocket", package: "swift-nio"),
+            // The registration file's format: a versioned header with the key's ID, a key derived
+            // per write, a key commitment and the context (swiftmcpclient, registration-store), so
+            // swift-oauth's credential file under the same key does not open as registrations.
+            .product(name: "SwiftSealedStore", package: "SwiftSealedStore"),
             // The Keychain, for the one key that seals the credential files. Apple-only:
             // there is no Keychain on Linux, and SwiftKeychain imports Security. tvOS and
             // watchOS are left out because SwiftKeychain does not support them.
@@ -63,6 +67,7 @@ var targets: [Target] = [
             .product(name: "X509", package: "swift-certificates"),
             .product(name: "SwiftASN1", package: "swift-asn1"),
             .product(name: "Crypto", package: "swift-crypto"),
+            .product(name: "SwiftSealedStore", package: "SwiftSealedStore"),
             // `InMemoryKeychain`, so the credential key's tests never touch the real Keychain.
             .product(
                 name: "SwiftKeychain", package: "SwiftKeychain",
@@ -135,7 +140,7 @@ let package = Package(
         // prerelease admits prereleases, so `from:` can name a beta. The old `exact:` was
         // written for a different reason (a floating 0.x that did not compile against this
         // client); see the CHANGELOG, 0.17.0.
-        .package(url: "https://github.com/jpurnell/swift-oauth", from: "1.1.0"),
+        .package(url: "https://github.com/jpurnell/swift-oauth", from: "1.2.0"),
         // The protocol surface, shared with SwiftMCPServer rather than written twice. The
         // wire types are where duplication costs most: every specification revision would
         // otherwise be implemented once here and once there, and the two would drift in ways
@@ -156,6 +161,8 @@ let package = Package(
         // listener uses it directly.
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.105.0"),
         .package(url: "https://github.com/apple/swift-crypto.git", from: "5.1.2"),
+        // SwiftSealedStore's migration #2: the registration file's format. Brings SwiftSecureFileStore.
+        .package(url: "https://github.com/jpurnell/SwiftSealedStore.git", from: "1.0.0"),
         // Already present transitively via async-http-client and websocket-kit; declared
         // because `ServerTrust` builds a `TLSConfiguration` directly.
         .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.6"),

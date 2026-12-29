@@ -28,6 +28,11 @@ in this package's public interface, and a refusal is thrown as `CredentialStoreK
 On Linux, tvOS and watchOS, build the session from `EncryptedFileClientStorage` and
 `EncryptedFileRegistrationStore` with a key from that platform's own secret store.
 
+The registration file is in [SwiftSealedStore](https://github.com/jpurnell/SwiftSealedStore)'s
+format, with the context `(swiftmcpclient, registration-store)`, so the credential file beside it,
+under the same key, does not open as registrations. A file an earlier version wrote still opens and
+moves to the new format at the next write.
+
 ## Installation
 
 Add to your `Package.swift`:
