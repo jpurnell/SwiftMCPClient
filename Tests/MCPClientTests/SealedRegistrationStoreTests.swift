@@ -144,6 +144,42 @@ struct SealedRegistrationStoreTests {
     }
 }
 
+// MARK: - The two files under one key
+
+/// What `MCPOAuthSession.persistent()` keeps: swift-oauth's credential file and this package's
+/// registration file side by side, under the one ``CredentialStoreKey``. With swift-oauth 1.2.0 or
+/// later each is bound to its own context, so neither opens as the other. Under 1.1 the credential
+/// file was headerless and opened here as a legacy file, failing only at decode.
+@Suite("Credential and registration files under one key")
+struct SharedKeyFilesTests {
+
+    @Test("The credential file and the registration file each refuse the other's file")
+    func eachRefusesTheOther() async throws {
+        let file = try sealedTestFile()
+        defer { removeSealedTestFile(file) }
+        let credentialsFile = file.deletingLastPathComponent().appending(path: "credentials.enc")
+
+        let credentials = try EncryptedFileClientStorage(url: credentialsFile, key: SymmetricKey(data: keyBytes()))
+        try await credentials.store(
+            StoredCredential(
+                accessToken: "access", refreshToken: "refresh",
+                accessExpiry: Date(timeIntervalSince1970: 1_767_229_200),
+                rotatedAt: Date(timeIntervalSince1970: 1_767_225_600)),
+            for: sampleConnection())
+        let registrations = try EncryptedFileRegistrationStore(url: file, key: SymmetricKey(data: keyBytes()))
+        try await registrations.store(sampleRegistration(), for: sampleConnection())
+
+        let credentialsRead = try EncryptedFileRegistrationStore(url: credentialsFile, key: SymmetricKey(data: keyBytes()))
+        await #expect(throws: StorageError.cannotDecrypt) {
+            try await credentialsRead.record(for: sampleConnection())
+        }
+        let registrationsRead = try EncryptedFileClientStorage(url: file, key: SymmetricKey(data: keyBytes()))
+        await #expect(throws: StorageError.cannotDecrypt) {
+            try await registrationsRead.credential(for: sampleConnection())
+        }
+    }
+}
+
 // MARK: - Helpers
 
 /// What every version before the sealed format wrote: the whole JSON, `AES.GCM.combined`, no header.
