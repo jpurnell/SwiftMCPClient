@@ -2,6 +2,7 @@ import Foundation
 import Crypto
 import Logging
 import SwiftOAuthClient
+import SwiftSealedStore
 
 /// Where a dynamic client registration is kept between launches.
 ///
@@ -35,7 +36,7 @@ public protocol RegistrationRecordStore: Sendable {
 /// Registrations kept in an encrypted file.
 ///
 /// The persistent counterpart to ``InMemoryRegistrationStore``, and the sibling of SwiftOAuth's
-/// `EncryptedFileClientStorage`: same AES-GCM discipline, same key, a file beside it. Kept
+/// `EncryptedFileClientStorage`: same sealed format, same key, a file beside it. Kept
 /// separate rather than folded into the credential file because the two have different owners
 /// — one is SwiftOAuth's format, this one is ours — and a client that persisted its
 /// registrations *inside* another package's file would break on that package's next format
@@ -43,10 +44,17 @@ public protocol RegistrationRecordStore: Sendable {
 ///
 /// ## What is protected, and from what
 ///
-/// A registration carries a `client_secret`. Sealed with **AES-GCM**, which authenticates as
+/// A registration carries a `client_secret`. Sealed with **AES-256-GCM**, which authenticates as
 /// well as encrypts: a store that merely encrypted would open a tampered file into plausible
 /// nonsense, and presenting nonsense at a token endpoint is indistinguishable to the user from
 /// having been signed out.
+///
+/// The file is in [SwiftSealedStore](https://github.com/jpurnell/SwiftSealedStore)'s format: a
+/// versioned header naming the key by its public ID, a key derived for every write, a key
+/// commitment, and the context `(swiftmcpclient, registration-store)` bound in, so the credential
+/// file beside it, sealed under the same key, does not open as registrations. A file an earlier
+/// version wrote, `AES.GCM`'s combined form with no header, still opens under the same key, and
+/// the next write moves it to the sealed format.
 ///
 /// The **whole file** is sealed, so which servers have been connected to is not readable
 /// either. This protects a file at rest — copied out of a backup, read off a disk. It does not
@@ -57,14 +65,21 @@ public protocol RegistrationRecordStore: Sendable {
 /// Supplied by the caller, not derived here. On an Apple platform that means
 /// ``CredentialStoreKey`` — the same key that opens `credentials.enc`, because the two files
 /// are worth exactly the same to an attacker and a second key would double the number of
-/// things that can be lost without adding anything.
+/// things that can be lost without adding anything. The two contexts keep them apart.
+///
+/// Give a random 256-bit key (``CredentialStoreKey`` makes one). A key of another size keeps the
+/// earlier format: such a file opens and is written exactly as before, without the header,
+/// rotation or context. To rotate keys, use ``init(url:keys:legacyKey:)``.
 public actor EncryptedFileRegistrationStore: RegistrationRecordStore {
 
     /// Records as last read or written, so the file is not re-opened per lookup.
     private var cache: [String: ClientRegistrationResponse]?
 
     private let url: URL
-    private let key: SymmetricKey
+    private let format: Format
+
+    /// What the file is for, bound into every seal: `(swiftmcpclient, registration-store)`.
+    private let context: SealingContext
 
     /// Creates a store over a file.
     ///
@@ -78,8 +93,37 @@ public actor EncryptedFileRegistrationStore: RegistrationRecordStore {
     ///   - key: The key to seal them with.
     /// - Throws: If the containing directory could not be created.
     public init(url: URL, key: SymmetricKey) throws {
+        if key.bitCount == 256 {
+            // One key serves both: the master for new seals, and the raw AES-GCM key a file an
+            // earlier version wrote opens with. SwiftSealedStore's design accepts this, since the
+            // raw use only ever decrypts.
+            try self.init(
+                url: url, format: .sealed(SealingKeyRing(active: key), legacy: .combinedAESGCM(key: key)))
+        } else {
+            try self.init(url: url, format: .legacy(key))
+        }
+    }
+
+    /// Creates a store over a file, with a key ring for rotation.
+    ///
+    /// New writes are sealed under the ring's active key; a file sealed under one of its retired
+    /// keys opens and is rewritten under the active key at the next write.
+    ///
+    /// - Parameters:
+    ///   - url: Where the registrations live.
+    ///   - keys: The active key and any retired ones, each a random 256-bit key.
+    ///   - legacyKey: The key a file an earlier version wrote was sealed with, while such files
+    ///     should still open; `nil` refuses them as `StorageError.cannotDecrypt`. It is only ever
+    ///     used to decrypt. Any AES key size.
+    /// - Throws: If the containing directory could not be created.
+    public init(url: URL, keys: SealingKeyRing, legacyKey: SymmetricKey? = nil) throws {
+        try self.init(url: url, format: .sealed(keys, legacy: legacyKey.map { .combinedAESGCM(key: $0) }))
+    }
+
+    private init(url: URL, format: Format) throws {
         self.url = url
-        self.key = key
+        self.format = format
+        self.context = try SealingContext(namespace: "swiftmcpclient", purpose: "registration-store")
 
         // Created unconditionally: `withIntermediateDirectories` succeeds when the directory is
         // already there, and checking first would be a time-of-check race — the directory can
@@ -152,8 +196,7 @@ public actor EncryptedFileRegistrationStore: RegistrationRecordStore {
 
         let plaintext: Data
         do {
-            let box = try AES.GCM.SealedBox(combined: sealed)
-            plaintext = try AES.GCM.open(box, using: key)
+            plaintext = try open(sealed)
         } catch {
             // A wrong key and a tampered file arrive here identically, and both must throw.
             // Returning empty would look like a first run and send the caller to a sign-in that
@@ -191,10 +234,7 @@ public actor EncryptedFileRegistrationStore: RegistrationRecordStore {
 
         do {
             let plaintext = try encoder.encode(records)
-            guard let combined = try AES.GCM.seal(plaintext, using: key).combined else {
-                throw StorageError.cannotWrite
-            }
-            try combined.write(to: url, options: [.atomic])
+            try seal(plaintext).write(to: url, options: [.atomic])
         } catch {
             // Every failure here is the same to a caller: nothing durable was written, and the
             // next launch will ask the user to sign in. The reason is logged because "could not
@@ -208,6 +248,39 @@ public actor EncryptedFileRegistrationStore: RegistrationRecordStore {
         // Only after the write succeeded. Updating first would leave this store answering from
         // a state the file does not hold.
         cache = records
+    }
+
+    // MARK: - The format
+
+    /// How this store's file is sealed.
+    private enum Format {
+        /// SwiftSealedStore's format, opening a file an earlier version wrote while `legacy` is given.
+        case sealed(SealingKeyRing, legacy: LegacyFormat?)
+        /// The earlier format, kept for a key that is not 256 bits.
+        case legacy(SymmetricKey)
+    }
+
+    /// Opens the file's bytes. Any failure is the caller's to map: every one means the same here.
+    private func open(_ sealed: Data) throws -> Data {
+        switch format {
+        case .sealed(let keys, let legacy):
+            return try SealedValue.open(sealed, context: context, keys: keys, legacy: legacy).plaintext
+        case .legacy(let key):
+            return try AES.GCM.open(AES.GCM.SealedBox(combined: sealed), using: key)
+        }
+    }
+
+    /// Seals the file's bytes.
+    private func seal(_ plaintext: Data) throws -> Data {
+        switch format {
+        case .sealed(let keys, _):
+            return try SealedValue.seal(plaintext, context: context, keys: keys)
+        case .legacy(let key):
+            guard let combined = try AES.GCM.seal(plaintext, using: key).combined else {
+                throw StorageError.cannotWrite
+            }
+            return combined
+        }
     }
 }
 

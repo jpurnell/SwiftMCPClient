@@ -1,5 +1,5 @@
 {
-  "originHash" : "cdc2d2a9e13cd4d6432d12ada1c9ab90b167e4fc8362c5ab28940b85635930f5",
+  "originHash" : "921353f1ab744bedcabf8ece7f449dac551bdb9c049bc9aa4ffd3674b7dca116",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -254,12 +254,21 @@
       }
     },
     {
+      "identity" : "swiftsealedstore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jpurnell/SwiftSealedStore.git",
+      "state" : {
+        "revision" : "0a5cbbd2c850429add8b6c3707535feee645f1a0",
+        "version" : "1.0.0"
+      }
+    },
+    {
       "identity" : "swiftsecurefilestore",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/SwiftSecureFileStore.git",
       "state" : {
-        "revision" : "eb02c9f2da3992eaa884d03917d4d3cb134b1e70",
-        "version" : "1.0.0"
+        "revision" : "023f1a769c0c251f52a84103dc2140924cb882d9",
+        "version" : "1.2.0"
       }
     },
     {
