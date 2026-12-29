@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
+The registration file, and with swift-oauth 1.2.0 the credential file beside it, in SwiftSealedStore's format. Files earlier versions wrote still open and move at the next write; an earlier version cannot read a new file.
+
 ### Changed
 - **`EncryptedFileRegistrationStore` writes SwiftSealedStore's format** (SwiftSealedStore's design, migration #2). The file gains a versioned header naming the key by its public ID, a key derived for every write, a key commitment, and the context `(swiftmcpclient, registration-store)`. The credential file beside it is sealed under the same key (`CredentialStoreKey`), and a value sealed for it no longer opens as registrations: it throws `cannotDecrypt` (before, it failed only at decode). **A file an earlier version wrote still opens** under the same key, and the next write moves it to the new format; reading alone rewrites nothing. `init(url:key:)` is unchanged for a 256-bit key, which `CredentialStoreKey` makes. **A key of another size keeps the earlier format**, read and written as before, so a caller with its own shorter key is not broken by upgrading. An earlier version cannot read a file this one wrote.
 - New dependency: SwiftSealedStore `from: "1.0.0"`, which brings SwiftSecureFileStore 1.2.0 into the graph; no existing pin moved.
@@ -1264,7 +1268,8 @@ and Linux.
 - TransportGuide DocC article
 - Initial MCPClient package with HTTP/SSE transport
 
-[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/jpurnell/SwiftMCPClient/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.20.0...v1.0.0
 [0.20.0]: https://github.com/jpurnell/SwiftMCPClient/compare/v0.19.0...v0.20.0
