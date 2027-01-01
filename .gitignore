@@ -6,7 +6,7 @@ DerivedData/
 .swiftpm/
 .env
 .netrc
-development-guidelines/
+/development-guidelines
 development-guidelines/07_LIBRARY/latestReport.json
 
 *.backup-*
